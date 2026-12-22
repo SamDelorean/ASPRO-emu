@@ -1,70 +1,83 @@
-# ASPRO-emu — AlphaSmart Pro Stable
+# ASPRO-emu
 
-**Versión estable de código fuente: v0.1.0 (21 de octubre de 2026).**
-Emulador reducido basado en MAME para AlphaSmart Pro 2.1.2, separado de
-AS2K Stable y del banco de pruebas ASPRO-DIAG.
+An emulator for the AlphaSmart Pro portable word processor. It is built on
+[MAME](https://www.mamedev.org/) and wrapped in a small GTK window with a
+menu bar, an LCD view and on-screen function keys.
 
-[**Producto Stable, menús e instalación Vontar/Surf**](stable/README.md) ·
-[**Manifiesto y SHA verificados**](stable/RELEASE_MANIFEST.md) ·
-[**Continuidad del proyecto**](docs/HANDOFF.md) ·
-[**Historia de ASPRO-DIAG**](docs/DIAG_RESEARCH_README_20261020.md)
+ASPRO runs the original AlphaSmart Pro 2.1.2 firmware on an emulated
+MC68HC11D0 CPU with the two-controller 40x4 LCD, the keyboard matrix, banked
+battery-backed RAM and the PC-keyboard "Send" transfer.
 
-## Estado de las compilaciones e instalaciones
+## Install
 
-| Equipo | Plataforma | Resultado |
-| --- | --- | --- |
-| **Vontar** | Armbian **aarch64** | ASPRO reducido: compilación, validación e instalación **PASS** (`EXIT=0`) |
-| **Surface RT (Surf)** | postmarketOS **ARMv7/musl** | Compilación nativa y smoke con ROM **PASS**; binario instalado y comparado **PASS** tras reparación de permisos |
-| **ASPRO-DIAG** | Entorno de diagnóstico aislado | Ensayos funcionales previos documentados en `docs/AP07_*` |
+Download the package for your platform from the
+[Releases](../../releases) page, check it against the `.sha256` file, then:
 
-La fuente instalada en ambos equipos se contrastó directamente con
-los **mismos cinco blobs Git**: driver `stable/alphasma.cpp`,
-frontend `stable/aspro_ui.py`, gestor `stable/aspro_session.py`
-y los dos archivos `stable/proven_hc11/mc68hc11.*`.
-Véase [manifest](stable/RELEASE_MANIFEST.md).
+```sh
+tar xzf aspro-1.0-linux-arm64.tar.gz
+cd aspro-1.0-linux-arm64
+./install.sh            # installs to /usr/local (uses sudo if needed)
+./install.sh ~/.local   # or install for the current user only
+```
 
-Los resultados de compilación, validación e instalación **no
-constituyen un PASS de uso interactivo posinstalación**. Aún deben
-verificarse con pantalla real la interfaz, teclado, conexión PC y
-bootstrap SCI en ambas máquinas.
+Run `aspro` or start **ASPRO Emulator** from the application menu.
 
-## Interfaz pública incluida
+| Platform       | Status       |
+| -------------- | ------------ |
+| Linux arm64    | Available    |
+| Linux x86_64   | Planned      |
+| Windows x86_64 | Planned      |
 
-El frontend GTK3 proporciona LCD virtual 240 × 36, teclado y menús:
-**Archivo**, **Máquina**, **Ver**, **Configuración** y **Ayuda**.
-Entre sus funciones están selección de ROM y payload bootstrap, modo
-normal, captura LCD, reinicio, PC conectado/desconectado, escalado y
-pantalla completa. El firmware privado debe estar disponible por
-separado: **no se distribuyen ROMs con este repositorio**.
+Requirements: Python 3, PyGObject with GTK 3 (`python3-gi`, `gir1.2-gtk-3.0`)
+and SDL2.
 
-## Compilación e instalación
+## Files you must provide
 
-Los dos equipos tienen **constructores nativos distintos**:
+ROMs and firmware are not distributed with ASPRO and are your responsibility.
+Place these files in `~/.config/aspro/`:
 
-- Vontar: `stable/build_install_vontar_as2k_method.sh`, recupera la
-  arquitectura del constructor AS2K Stable y genera **solo asmapro**.
-- Surf: `stable/deploy_surf_native_autonomous.sh`, ejecutado
-  **directamente en Surf** con `make -j1` y la adaptación
-  comprobada de `bx` para musl; **no usar T640 para compilar Surf**.
+| File              | Contents                         | Size        | SHA-1                                      |
+| ----------------- | -------------------------------- | ----------- | ------------------------------------------ |
+| `firmware.bin`    | AlphaSmart Pro 2.1.2 system ROM  | 32768 bytes | `c3c6a421c9ced92db97431d04b4a3f09a39de716` |
+| `ks0066_f05.bin`  | KS0066 F05 LCD character ROM    | 4096 bytes  | `0196e871584ee5d370856e7307c0f9d1466e3e51` |
 
-Los scripts requieren el árbol MAME donante ya preparado y los archivos
-privados del usuario en sus ubicaciones existentes. Consultar
-[las instrucciones completas](stable/README.md) antes de ejecutarlos.
-Ambas instalaciones crean el lanzador `/usr/local/bin/aspro` y
-entrada de menú **ASPRO Emulator**, sin reemplazar AS2K.
+`firmware.bin` can also be installed from the menu: **File > Open Pro ROM...**
+An optional bootstrap payload (1 to 192 bytes) can be loaded with
+**File > Open bootstrap payload...**; it is stored as `payload0_pro.bin`.
+**Settings > Open ROM and payload folder** opens the directory.
 
-**No confundir con los scripts experimentales históricos** de
-compilación cruzada o recuperación, que permanecen solo como evidencia.
+## Using the emulator
 
-## Procedencia y privacidad
+| Menu     | Items                                                                 |
+| -------- | --------------------------------------------------------------------- |
+| File     | Open Pro ROM, Open bootstrap payload, Normal boot, Save screenshot, Quit |
+| Machine  | Reset AlphaSmart Pro, PC connected                                    |
+| View     | LCD scale, Full screen                                                |
+| Settings | Open ROM and payload folder                                           |
+| Help     | About                                                                 |
 
-El código MAME y HC11 conserva sus avisos de autoría y licencia; las
-adaptaciones ASPRO se proporcionan como código fuente. Excluidos de
-Git: ROM AlphaSmart Pro, ROM LCD, payload binario, imágenes privadas,
-NVRAM, copias de SRAM, credenciales y registros con datos privados.
-Las huellas de los materiales privados se documentan para permitir
-comprobación local, no redistribución.
+With **Machine > PC connected** enabled, pressing Send on the emulated Pro
+transfers the current file as keystrokes, and ASPRO saves the received text
+as UTF-8. See [docs/pc-send.md](docs/pc-send.md).
 
-Consulta el [plan técnico](docs/MASTER_PLAN.md),
-[mapa de hardware](docs/ROM_HARDWARE_MAP.md) y
-[documentación de procedencia](docs/SOURCE_PROVENANCE.md).
+## Building from source
+
+See [docs/BUILDING.md](docs/BUILDING.md).
+
+## Repository layout
+
+```
+src/              MAME driver, HC11 CPU core and the GTK frontend
+scripts/          Installer
+tests/            Static and smoke tests (no ROM required, except the smoke test)
+docs/             Build instructions and technical notes
+```
+
+Development notes and diagnostic logs are kept on the
+[`notes`](../../tree/notes) branch.
+
+## License
+
+ASPRO-emu is licensed under the GNU General Public License, version 2 or
+later (see [LICENSE](LICENSE)). The MAME driver and HC11 CPU files in `src/`
+come from MAME and keep their original `BSD-3-Clause` license headers.

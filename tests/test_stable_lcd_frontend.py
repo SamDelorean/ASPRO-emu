@@ -7,7 +7,7 @@ no unused virtual Find key. Static GUI tests are not GUI execution.
 import ast
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parents[1] / "stable" / "aspro_ui.py"
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "frontend" / "aspro_ui.py"
 
 
 def main():

@@ -1,4 +1,4 @@
-# ROM y contenidos personales: no versionar jamás
+# ROMs and personal data: never commit
 *.rom
 *.ROM
 *.bin

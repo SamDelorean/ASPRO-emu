@@ -1,12 +1,12 @@
 #!/usr/bin/env sh
-# Install a previously tested ASPRO stable core and reduced GTK frontend.
-# Other application names and AS2K assets are not overwritten.
+# Install a built ASPRO core and the GTK frontend system-wide (needs root).
+# Usage: sudo scripts/install.sh PATH_TO_ASPRO_BINARY
 set -eu
-[ "$#" -eq 1 ] || { echo "Usage: install_stable.sh BUILT_ASPRO_BINARY"; exit 2; }
+[ "$#" -eq 1 ] || { echo "Usage: install.sh PATH_TO_ASPRO_BINARY"; exit 2; }
 CORE=$1
-[ -s "$CORE" ] && [ -x "$CORE" ] || { echo "Unverified ASPRO binary"; exit 2; }
-[ "$(id -u)" -eq 0 ] || { echo "Root required (sudo -n)"; exit 2; }
-DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+[ -s "$CORE" ] && [ -x "$CORE" ] || { echo "Missing or non-executable ASPRO binary"; exit 2; }
+[ "$(id -u)" -eq 0 ] || { echo "Root required (run with sudo)"; exit 2; }
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)/src/frontend
 install -d -m 0755 /usr/local/libexec/aspro /usr/local/libexec/aspro/frontend /usr/local/bin /usr/local/share/applications
 install -m 0755 "$CORE" /usr/local/libexec/aspro/aspro-bin.next
 mv -f /usr/local/libexec/aspro/aspro-bin.next /usr/local/libexec/aspro/aspro-bin
@@ -32,4 +32,4 @@ chmod 0644 /usr/local/share/applications/aspro.desktop
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database /usr/local/share/applications >/dev/null 2>&1 || :
 fi
-echo "ASPRO_STABLE_INSTALLED: /usr/local/bin/aspro"
+echo "Installed: /usr/local/bin/aspro"
