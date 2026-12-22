@@ -21,10 +21,10 @@ LCD_ROM_SHA1="0196e871584ee5d370856e7307c0f9d1466e3e51"
 
 def expected(path,length,sha1):
     if not path.is_file() or path.stat().st_size!=length:
-        raise ValueError("Falta ROM original válida: "+str(path))
+        raise ValueError("Missing valid original ROM: "+str(path))
     digest=hashlib.sha1(path.read_bytes()).hexdigest()
     if digest!=sha1:
-        raise ValueError("SHA-1 inesperado para ROM original: "+str(path))
+        raise ValueError("Unexpected SHA-1 for original ROM: "+str(path))
     return path
 
 def source_file(name):
@@ -98,7 +98,7 @@ if __name__=="__main__":
         print("ASPRO Stable: "+str(error),file=sys.stderr)
         dialog=Gtk.MessageDialog(message_type=Gtk.MessageType.ERROR,
                                  buttons=Gtk.ButtonsType.OK,
-                                 text="ASPRO — error de configuración")
+                                 text="ASPRO — configuration error")
         dialog.format_secondary_text(str(error))
         dialog.run();dialog.destroy()
         raise SystemExit(2)

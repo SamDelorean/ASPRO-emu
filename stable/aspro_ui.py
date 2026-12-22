@@ -65,28 +65,28 @@ class ProWindow(Gtk.ApplicationWindow):
             x=Gtk.MenuItem(label=title)
             x.connect("activate",callback)
             m.append(x)
-        files=menu("Archivo")
-        item(files,"Abrir ROM Pro…",self.open_rom)
-        item(files,"Abrir payload bootstrap…",self.open_payload)
-        item(files,"Arranque normal",lambda *_:self.command("BOOTSTRAP CLEAR"))
+        files=menu("File")
+        item(files,"Open Pro ROM…",self.open_rom)
+        item(files,"Open bootstrap payload…",self.open_payload)
+        item(files,"Normal boot",lambda *_:self.command("BOOTSTRAP CLEAR"))
         files.append(Gtk.SeparatorMenuItem())
-        item(files,"Guardar captura de pantalla…",self.screenshot)
-        item(files,"Salir",lambda *_:self.close())
-        machine=menu("Máquina")
-        item(machine,"Reiniciar AlphaSmart Pro",lambda *_:self.command("MACHINE RESET"))
-        pc=Gtk.CheckMenuItem(label="PC conectado")
+        item(files,"Save screenshot…",self.screenshot)
+        item(files,"Quit",lambda *_:self.close())
+        machine=menu("Machine")
+        item(machine,"Reset AlphaSmart Pro",lambda *_:self.command("MACHINE RESET"))
+        pc=Gtk.CheckMenuItem(label="PC connected")
         pc.connect("toggled",self.toggle_pc)
         machine.append(pc)
-        view=menu("Ver")
+        view=menu("View")
         for zoom in (1,2,3,4):
-            item(view,f"Escala LCD {zoom}×",lambda _,n=zoom:self.set_zoom(n))
-        self.full=Gtk.CheckMenuItem(label="Pantalla completa")
+            item(view,f"LCD scale {zoom}×",lambda _,n=zoom:self.set_zoom(n))
+        self.full=Gtk.CheckMenuItem(label="Full screen")
         self.full.connect("toggled",lambda i:self.fullscreen() if i.get_active() else self.unfullscreen())
         view.append(self.full)
-        cfg=menu("Configuración")
-        item(cfg,"Abrir carpeta de ROM y payload",self.open_config)
-        help_menu=menu("Ayuda")
-        item(help_menu,"Acerca de ASPRO Emulator",self.about)
+        cfg=menu("Settings")
+        item(cfg,"Open ROM and payload folder",self.open_config)
+        help_menu=menu("Help")
+        item(help_menu,"About ASPRO Emulator",self.about)
         bezel=Gtk.Frame()
         bezel.set_shadow_type(Gtk.ShadowType.IN)
         bezel.set_margin_top(12)
@@ -105,7 +105,7 @@ class ProWindow(Gtk.ApplicationWindow):
             b.connect("clicked",lambda _b,k=key:self.command("KEY "+k))
             keybox.pack_start(b,False,False,0)
         root.pack_start(keybox,False,False,0)
-        self.status=Gtk.Label(label="ASPRO Stable — esperando al núcleo")
+        self.status=Gtk.Label(label="ASPRO Stable — waiting for the core")
         self.status.set_xalign(0)
         self.status.set_margin_start(10)
         self.status.set_margin_bottom(6)
@@ -172,7 +172,7 @@ class ProWindow(Gtk.ApplicationWindow):
                     elif line.startswith("BOOT_ACK\t"):
                         self.status.set_text(line.replace("\t"," "))
                     elif line.startswith("SEND_READY\t"):
-                        self.status.set_text("PC Send capturado: "+line.split("\t",1)[1])
+                        self.status.set_text("PC Send captured: "+line.split("\t",1)[1])
         except OSError:pass
         return True
 
@@ -206,34 +206,34 @@ class ProWindow(Gtk.ApplicationWindow):
         self.header.set_text("ASPRO Emulator — PC: "+("ON" if self.pc else "OFF"))
     def choose(self,title):
         dialog=Gtk.FileChooserDialog(title,self,Gtk.FileChooserAction.OPEN,
-             ("Cancelar",Gtk.ResponseType.CANCEL,"Abrir",Gtk.ResponseType.OK))
+             ("Cancel",Gtk.ResponseType.CANCEL,"Open",Gtk.ResponseType.OK))
         choice=None
         if dialog.run()==Gtk.ResponseType.OK:choice=Path(dialog.get_filename())
         dialog.destroy()
         return choice
     def open_rom(self,*_):
-        path=self.choose("ROM original AlphaSmart Pro — 32768 bytes")
+        path=self.choose("Original AlphaSmart Pro ROM — 32768 bytes")
         if path is None:return
         if path.stat().st_size!=32768:
-            self.status.set_text("ROM inválida: se requieren 32768 bytes");return
+            self.status.set_text("Invalid ROM: 32768 bytes required");return
         CONFIG.mkdir(parents=True,exist_ok=True)
         dest=CONFIG/"firmware.bin"
         shutil.copy2(path,dest)
         dest.chmod(0o600)
-        self.status.set_text("ROM instalada en ASPRO privado. Cierra y vuelve a abrir para aplicar.")
+        self.status.set_text("ROM installed in the private ASPRO folder. Close and reopen to apply.")
     def open_payload(self,*_):
-        path=self.choose("Payload HC11D0 para bootstrap (1..192 bytes)")
+        path=self.choose("HC11D0 bootstrap payload (1..192 bytes)")
         if path is None:return
         if not 1<=path.stat().st_size<=192:
-            self.status.set_text("Payload inválido: límite 192 bytes");return
+            self.status.set_text("Invalid payload: 192-byte limit");return
         CONFIG.mkdir(parents=True,exist_ok=True)
         dest=CONFIG/"payload0_pro.bin"
         shutil.copy2(path,dest)
         dest.chmod(0o600)
         self.command("BOOTSTRAP_FILE "+str(dest))
     def screenshot(self,*_):
-        dialog=Gtk.FileChooserDialog("Guardar LCD",self,Gtk.FileChooserAction.SAVE,
-            ("Cancelar",Gtk.ResponseType.CANCEL,"Guardar",Gtk.ResponseType.OK))
+        dialog=Gtk.FileChooserDialog("Save LCD",self,Gtk.FileChooserAction.SAVE,
+            ("Cancel",Gtk.ResponseType.CANCEL,"Save",Gtk.ResponseType.OK))
         if dialog.run()==Gtk.ResponseType.OK:
             self.pix.savev(dialog.get_filename(),"png",[],[])
         dialog.destroy()
@@ -243,7 +243,7 @@ class ProWindow(Gtk.ApplicationWindow):
     def about(self,*_):
         d=Gtk.AboutDialog(transient_for=self,modal=True)
         d.set_program_name("ASPRO Stable")
-        d.set_comments("Interfaz reducida AlphaSmart Pro, adaptada de AS2K. Bootstrap SCI y conexión PC.")
+        d.set_comments("Reduced AlphaSmart Pro interface, adapted from AS2K. SCI bootstrap and PC connection.")
         d.run();d.destroy()
 
 class ProApplication(Gtk.Application):
