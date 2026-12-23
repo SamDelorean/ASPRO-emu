@@ -242,8 +242,16 @@ class ProWindow(Gtk.ApplicationWindow):
         subprocess.Popen(["xdg-open",str(CONFIG)])
     def about(self,*_):
         d=Gtk.AboutDialog(transient_for=self,modal=True)
-        d.set_program_name("ASPRO Stable")
-        d.set_comments("Reduced AlphaSmart Pro interface, adapted from AS2K. SCI bootstrap and PC connection.")
+        d.set_program_name("ASPRO")
+        d.set_version("1.0")
+        d.set_comments("An emulator of the AlphaSmart Pro, built on MAME with a GTK window and menus.\n"
+                       "ROMs and firmware are not included and must be supplied by the user.\n"
+                       "AlphaSmart is a trademark of its owner. This project is not affiliated with or endorsed by them.")
+        d.set_copyright("Copyright (C) 2026 Samuel Corona")
+        d.set_license_type(Gtk.License.GPL_2_0)
+        d.set_website("https://samuelcorona.ing")
+        d.set_website_label("samuelcorona.ing")
+        d.set_authors(["Samuel Corona"])
         d.run();d.destroy()
 
 class ProApplication(Gtk.Application):

@@ -25,8 +25,8 @@ Run `aspro` or start **ASPRO Emulator** from the application menu.
 | Platform       | Status       |
 | -------------- | ------------ |
 | Linux arm64    | Available    |
-| Linux x86_64   | Planned      |
-| Windows x86_64 | Planned      |
+| Linux x86_64   | Available    |
+| Windows x86_64 | Core only (experimental, no GTK window) |
 
 Requirements: Python 3, PyGObject with GTK 3 (`python3-gi`, `gir1.2-gtk-3.0`)
 and SDL2.
@@ -75,6 +75,15 @@ docs/             Build instructions and technical notes
 
 Development notes and diagnostic logs are kept on the
 [`notes`](../../tree/notes) branch.
+
+## About
+
+ASPRO 1.0. Copyright (C) 2026 Samuel Corona, <https://samuelcorona.ing>.
+The same text is shown in **Help > About**.
+
+ROMs and firmware are not included and must be supplied by the user.
+AlphaSmart is a trademark of its owner. This project is not affiliated with
+or endorsed by them.
 
 ## License
 
