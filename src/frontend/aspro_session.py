@@ -10,6 +10,7 @@ from pathlib import Path
 import gi
 gi.require_version("Gtk","3.0")
 from gi.repository import Gtk
+from aspro_i18n import _
 
 HOME=Path.home()
 CONFIG=Path(os.environ.get("ASPRO_CONFIG_DIR",HOME/".config/aspro"))
@@ -21,10 +22,10 @@ LCD_ROM_SHA1="0196e871584ee5d370856e7307c0f9d1466e3e51"
 
 def expected(path,length,sha1):
     if not path.is_file() or path.stat().st_size!=length:
-        raise ValueError("Missing valid original ROM: "+str(path))
+        raise ValueError(_("Missing valid original ROM: ")+str(path))
     digest=hashlib.sha1(path.read_bytes()).hexdigest()
     if digest!=sha1:
-        raise ValueError("Unexpected SHA-1 for original ROM: "+str(path))
+        raise ValueError(_("Unexpected SHA-1 for original ROM: ")+str(path))
     return path
 
 def source_file(name):
@@ -56,7 +57,7 @@ def run():
     lcd=expected(source_file("ks0066_f05.bin"),4096,LCD_ROM_SHA1)
     ensure_archive(CONFIG/"roms/asmapro.zip","alphasmartpro212.rom",fw)
     ensure_archive(CONFIG/"roms/ks0066.zip","ks0066_f05.bin",lcd)
-    if not CORE.is_file():raise RuntimeError("ASPRO stable core missing")
+    if not CORE.is_file():raise RuntimeError(_("ASPRO core missing"))
     for name in ("control.queue","events.queue","lcd.bin"):
         (RUNTIME/name).write_bytes(b"")
     env=os.environ.copy()
@@ -95,10 +96,10 @@ def run():
 if __name__=="__main__":
     try:raise SystemExit(run())
     except (OSError,ValueError,RuntimeError,zipfile.BadZipFile) as error:
-        print("ASPRO Stable: "+str(error),file=sys.stderr)
+        print("ASPRO: "+str(error),file=sys.stderr)
         dialog=Gtk.MessageDialog(message_type=Gtk.MessageType.ERROR,
                                  buttons=Gtk.ButtonsType.OK,
-                                 text="ASPRO — configuration error")
+                                 text=_("ASPRO — configuration error"))
         dialog.format_secondary_text(str(error))
         dialog.run();dialog.destroy()
         raise SystemExit(2)

@@ -12,6 +12,7 @@ install -m 0755 "$CORE" /usr/local/libexec/aspro/aspro-bin.next
 mv -f /usr/local/libexec/aspro/aspro-bin.next /usr/local/libexec/aspro/aspro-bin
 install -m 0755 "$DIR/aspro_ui.py" /usr/local/libexec/aspro/frontend/aspro_ui.py
 install -m 0755 "$DIR/aspro_session.py" /usr/local/libexec/aspro/frontend/aspro_session.py
+install -m 0644 "$DIR/aspro_i18n.py" /usr/local/libexec/aspro/frontend/aspro_i18n.py
 cat > /usr/local/bin/aspro <<'EOF'
 #!/bin/sh
 exec /usr/bin/env python3 /usr/local/libexec/aspro/frontend/aspro_session.py "$@"

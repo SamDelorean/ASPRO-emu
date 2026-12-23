@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ASPRO Stable — reduced GTK UI derived from the proven AS2K 240x36 shell."""
+"""GTK frontend for the ASPRO emulator: LCD view, menus and on-screen keys."""
 import os
 import sys
 import shutil
@@ -10,6 +10,7 @@ gi.require_version("Gtk","3.0")
 gi.require_version("Gdk","3.0")
 gi.require_version("GdkPixbuf","2.0")
 from gi.repository import Gtk,Gdk,GdkPixbuf,GLib
+from aspro_i18n import _
 
 HOME=Path.home()
 CONFIG=Path(os.environ.get("ASPRO_CONFIG_DIR",HOME/".config/aspro"))
@@ -33,12 +34,12 @@ def frame_to_rgb(raw):
 
 class ProWindow(Gtk.ApplicationWindow):
     def __init__(self,app):
-        super().__init__(application=app,title="ASPRO Emulator")
+        super().__init__(application=app,title=_("ASPRO Emulator"))
         self.set_border_width(0)
         self.set_default_size(920,440)
         self.connect("key-press-event",self.key_down)
         self.connect("key-release-event",self.key_up)
-        self.connect("delete-event",lambda *_:False)
+        self.connect("delete-event",lambda *_args:False)
         self.events_at=0
         self.frame_stamp=-1
         self.frame_cache=None
@@ -47,7 +48,7 @@ class ProWindow(Gtk.ApplicationWindow):
         self.pix.fill((BG[0]<<24)|(BG[1]<<16)|(BG[2]<<8)|255)
         root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=0)
         self.add(root)
-        self.header=Gtk.Label(label="ASPRO Emulator — PC: OFF")
+        self.header=Gtk.Label(label=_("ASPRO Emulator — PC: {state}").format(state="OFF"))
         self.header.set_xalign(0.0)
         self.header.set_margin_start(10)
         self.header.set_margin_top(7)
@@ -65,28 +66,28 @@ class ProWindow(Gtk.ApplicationWindow):
             x=Gtk.MenuItem(label=title)
             x.connect("activate",callback)
             m.append(x)
-        files=menu("File")
-        item(files,"Open Pro ROM…",self.open_rom)
-        item(files,"Open bootstrap payload…",self.open_payload)
-        item(files,"Normal boot",lambda *_:self.command("BOOTSTRAP CLEAR"))
+        files=menu(_("File"))
+        item(files,_("Open Pro ROM…"),self.open_rom)
+        item(files,_("Open bootstrap payload…"),self.open_payload)
+        item(files,_("Normal boot"),lambda *_args:self.command("BOOTSTRAP CLEAR"))
         files.append(Gtk.SeparatorMenuItem())
-        item(files,"Save screenshot…",self.screenshot)
-        item(files,"Quit",lambda *_:self.close())
-        machine=menu("Machine")
-        item(machine,"Reset AlphaSmart Pro",lambda *_:self.command("MACHINE RESET"))
-        pc=Gtk.CheckMenuItem(label="PC connected")
+        item(files,_("Save screenshot…"),self.screenshot)
+        item(files,_("Quit"),lambda *_args:self.close())
+        machine=menu(_("Machine"))
+        item(machine,_("Reset AlphaSmart Pro"),lambda *_args:self.command("MACHINE RESET"))
+        pc=Gtk.CheckMenuItem(label=_("PC connected"))
         pc.connect("toggled",self.toggle_pc)
         machine.append(pc)
-        view=menu("View")
+        view=menu(_("View"))
         for zoom in (1,2,3,4):
-            item(view,f"LCD scale {zoom}×",lambda _,n=zoom:self.set_zoom(n))
-        self.full=Gtk.CheckMenuItem(label="Full screen")
+            item(view,_("LCD scale {n}×").format(n=zoom),lambda _w,n=zoom:self.set_zoom(n))
+        self.full=Gtk.CheckMenuItem(label=_("Full screen"))
         self.full.connect("toggled",lambda i:self.fullscreen() if i.get_active() else self.unfullscreen())
         view.append(self.full)
-        cfg=menu("Settings")
-        item(cfg,"Open ROM and payload folder",self.open_config)
-        help_menu=menu("Help")
-        item(help_menu,"About ASPRO Emulator",self.about)
+        cfg=menu(_("Settings"))
+        item(cfg,_("Open ROM and payload folder"),self.open_config)
+        help_menu=menu(_("Help"))
+        item(help_menu,_("About ASPRO Emulator"),self.about)
         bezel=Gtk.Frame()
         bezel.set_shadow_type(Gtk.ShadowType.IN)
         bezel.set_margin_top(12)
@@ -105,7 +106,7 @@ class ProWindow(Gtk.ApplicationWindow):
             b.connect("clicked",lambda _b,k=key:self.command("KEY "+k))
             keybox.pack_start(b,False,False,0)
         root.pack_start(keybox,False,False,0)
-        self.status=Gtk.Label(label="ASPRO Stable — waiting for the core")
+        self.status=Gtk.Label(label=_("ASPRO — waiting for the core"))
         self.status.set_xalign(0)
         self.status.set_margin_start(10)
         self.status.set_margin_bottom(6)
@@ -172,7 +173,7 @@ class ProWindow(Gtk.ApplicationWindow):
                     elif line.startswith("BOOT_ACK\t"):
                         self.status.set_text(line.replace("\t"," "))
                     elif line.startswith("SEND_READY\t"):
-                        self.status.set_text("PC Send captured: "+line.split("\t",1)[1])
+                        self.status.set_text(_("PC Send captured: ")+line.split("\t",1)[1])
         except OSError:pass
         return True
 
@@ -203,50 +204,50 @@ class ProWindow(Gtk.ApplicationWindow):
     def toggle_pc(self,item):
         self.pc=item.get_active()
         self.command("PC ON" if self.pc else "PC OFF")
-        self.header.set_text("ASPRO Emulator — PC: "+("ON" if self.pc else "OFF"))
+        self.header.set_text(_("ASPRO Emulator — PC: {state}").format(state="ON" if self.pc else "OFF"))
     def choose(self,title):
         dialog=Gtk.FileChooserDialog(title,self,Gtk.FileChooserAction.OPEN,
-             ("Cancel",Gtk.ResponseType.CANCEL,"Open",Gtk.ResponseType.OK))
+             (_("Cancel"),Gtk.ResponseType.CANCEL,_("Open"),Gtk.ResponseType.OK))
         choice=None
         if dialog.run()==Gtk.ResponseType.OK:choice=Path(dialog.get_filename())
         dialog.destroy()
         return choice
-    def open_rom(self,*_):
-        path=self.choose("Original AlphaSmart Pro ROM — 32768 bytes")
+    def open_rom(self,*_args):
+        path=self.choose(_("Original AlphaSmart Pro ROM — 32768 bytes"))
         if path is None:return
         if path.stat().st_size!=32768:
-            self.status.set_text("Invalid ROM: 32768 bytes required");return
+            self.status.set_text(_("Invalid ROM: 32768 bytes required"));return
         CONFIG.mkdir(parents=True,exist_ok=True)
         dest=CONFIG/"firmware.bin"
         shutil.copy2(path,dest)
         dest.chmod(0o600)
-        self.status.set_text("ROM installed in the private ASPRO folder. Close and reopen to apply.")
-    def open_payload(self,*_):
-        path=self.choose("HC11D0 bootstrap payload (1..192 bytes)")
+        self.status.set_text(_("ROM installed in the private ASPRO folder. Close and reopen to apply."))
+    def open_payload(self,*_args):
+        path=self.choose(_("HC11D0 bootstrap payload (1..192 bytes)"))
         if path is None:return
         if not 1<=path.stat().st_size<=192:
-            self.status.set_text("Invalid payload: 192-byte limit");return
+            self.status.set_text(_("Invalid payload: 192-byte limit"));return
         CONFIG.mkdir(parents=True,exist_ok=True)
         dest=CONFIG/"payload0_pro.bin"
         shutil.copy2(path,dest)
         dest.chmod(0o600)
         self.command("BOOTSTRAP_FILE "+str(dest))
-    def screenshot(self,*_):
-        dialog=Gtk.FileChooserDialog("Save LCD",self,Gtk.FileChooserAction.SAVE,
-            ("Cancel",Gtk.ResponseType.CANCEL,"Save",Gtk.ResponseType.OK))
+    def screenshot(self,*_args):
+        dialog=Gtk.FileChooserDialog(_("Save LCD"),self,Gtk.FileChooserAction.SAVE,
+            (_("Cancel"),Gtk.ResponseType.CANCEL,_("Save"),Gtk.ResponseType.OK))
         if dialog.run()==Gtk.ResponseType.OK:
             self.pix.savev(dialog.get_filename(),"png",[],[])
         dialog.destroy()
-    def open_config(self,*_):
+    def open_config(self,*_args):
         CONFIG.mkdir(parents=True,exist_ok=True)
         subprocess.Popen(["xdg-open",str(CONFIG)])
-    def about(self,*_):
+    def about(self,*_args):
         d=Gtk.AboutDialog(transient_for=self,modal=True)
         d.set_program_name("ASPRO")
         d.set_version("1.0")
-        d.set_comments("An emulator of the AlphaSmart Pro, built on MAME with a GTK window and menus.\n"
-                       "ROMs and firmware are not included and must be supplied by the user.\n"
-                       "AlphaSmart is a trademark of its owner. This project is not affiliated with or endorsed by them.")
+        d.set_comments(_("An emulator of the AlphaSmart Pro, built on MAME with a GTK window and menus.")+"\n"+
+                       _("ROMs and firmware are not included and must be supplied by the user.")+"\n"+
+                       _("AlphaSmart is a trademark of its owner. This project is not affiliated with or endorsed by them."))
         d.set_copyright("Copyright (C) 2026 Samuel Corona")
         d.set_license_type(Gtk.License.GPL_2_0)
         d.set_website("https://samuelcorona.ing")
