@@ -13,7 +13,9 @@ from gi.repository import Gtk,Gdk,GdkPixbuf,GLib
 from aspro_i18n import _
 
 HOME=Path.home()
-CONFIG=Path(os.environ.get("ASPRO_CONFIG_DIR",HOME/".config/aspro"))
+_DEFAULT_CONFIG=(Path(os.environ.get("APPDATA",str(HOME)))/"aspro"
+                 if sys.platform=="win32" else HOME/".config/aspro")
+CONFIG=Path(os.environ.get("ASPRO_CONFIG_DIR",_DEFAULT_CONFIG))
 CONTROL=Path(os.environ["ASPRO_UI_CONTROL_FILE"])
 EVENT=Path(os.environ["ASPRO_UI_EVENT_FILE"])
 FRAME=Path(os.environ["ASPRO_UI_FRAME_FILE"])
@@ -240,7 +242,8 @@ class ProWindow(Gtk.ApplicationWindow):
         dialog.destroy()
     def open_config(self,*_args):
         CONFIG.mkdir(parents=True,exist_ok=True)
-        subprocess.Popen(["xdg-open",str(CONFIG)])
+        if sys.platform=="win32":os.startfile(str(CONFIG))
+        else:subprocess.Popen(["xdg-open",str(CONFIG)])
     def about(self,*_args):
         d=Gtk.AboutDialog(transient_for=self,modal=True)
         d.set_program_name("ASPRO")

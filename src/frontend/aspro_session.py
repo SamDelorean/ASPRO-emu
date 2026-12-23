@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """ASPRO stable application session, isolated from AS2K and diagnostic runs."""
+import getpass
 import hashlib
 import os
 import sys
@@ -12,11 +13,21 @@ gi.require_version("Gtk","3.0")
 from gi.repository import Gtk
 from aspro_i18n import _
 
+IS_WIN=sys.platform=="win32"
 HOME=Path.home()
-CONFIG=Path(os.environ.get("ASPRO_CONFIG_DIR",HOME/".config/aspro"))
-DATA=HOME/".local/share/aspro"
-RUNTIME=Path(os.environ.get("XDG_RUNTIME_DIR",tempfile.gettempdir()))/("aspro-"+str(os.getuid()))
-CORE=Path("/usr/local/libexec/aspro/aspro-bin")
+ROOT=Path(__file__).resolve().parent.parent
+if IS_WIN:
+    _DEFAULT_CONFIG=Path(os.environ.get("APPDATA",str(HOME)))/"aspro"
+    DATA=Path(os.environ.get("LOCALAPPDATA",str(HOME)))/"aspro"
+    _DEFAULT_CORE=ROOT/"bin"/"aspro.exe"
+else:
+    _DEFAULT_CONFIG=HOME/".config/aspro"
+    DATA=HOME/".local/share/aspro"
+    _DEFAULT_CORE=Path("/usr/local/libexec/aspro/aspro-bin")
+CONFIG=Path(os.environ.get("ASPRO_CONFIG_DIR",_DEFAULT_CONFIG))
+_USER=str(os.getuid()) if hasattr(os,"getuid") else getpass.getuser()
+RUNTIME=Path(os.environ.get("XDG_RUNTIME_DIR",tempfile.gettempdir()))/("aspro-"+_USER)
+CORE=Path(os.environ.get("ASPRO_CORE",_DEFAULT_CORE))
 PRO_ROM_SHA1="c3c6a421c9ced92db97431d04b4a3f09a39de716"
 LCD_ROM_SHA1="0196e871584ee5d370856e7307c0f9d1466e3e51"
 
@@ -78,7 +89,8 @@ def run():
          "-state_directory",str(DATA/"states"),
          "-skip_gameinfo","-sound","none","-video","none"]
     logfile=(DATA/"aspro-stable-core.log").open("ab",buffering=0)
-    core=subprocess.Popen(cmd,env=env,stdout=logfile,stderr=subprocess.STDOUT)
+    flags=getattr(subprocess,"CREATE_NO_WINDOW",0) if IS_WIN else 0
+    core=subprocess.Popen(cmd,env=env,stdout=logfile,stderr=subprocess.STDOUT,creationflags=flags)
     try:
         os.environ.update({k:v for k,v in env.items() if k.startswith("ASPRO_")})
         # Import GTK frontend ONLY after its control/event/frame environment exists.
