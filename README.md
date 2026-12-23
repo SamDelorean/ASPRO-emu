@@ -26,10 +26,21 @@ Run `aspro` or start **ASPRO Emulator** from the application menu.
 | -------------- | ------------ |
 | Linux arm64    | Available    |
 | Linux x86_64   | Available    |
-| Windows x86_64 | Core only (experimental, no GTK window) |
+| Windows x86_64 | Experimental, untested on Windows (Setup and portable ZIP) |
 
 Requirements: Python 3, PyGObject with GTK 3 (`python3-gi`, `gir1.2-gtk-3.0`)
 and SDL2.
+
+### Windows (experimental)
+
+`aspro-1.0-windows-x86_64-setup.exe` installs ASPRO with its own Python and
+GTK 3 (from MSYS2) and adds a Start menu entry. `aspro-1.0-windows-x86_64-portable.zip`
+is the same application as a folder you can unpack and run with `aspro.vbs`.
+Neither needs anything else installed. Put your ROMs in `%APPDATA%\aspro`.
+If the window does not open, run `aspro-debug.cmd` to see the error.
+These packages are built without a Windows machine and have not been tested
+on Windows yet. The older `aspro-1.0-windows-x86_64-core.zip` contains only
+the emulator core without the GTK window.
 
 ## Files you must provide
 
