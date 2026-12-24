@@ -74,6 +74,11 @@ as UTF-8. See [docs/pc-send.md](docs/pc-send.md).
 The menus and dialogs are available in English and Spanish. They follow the
 system language; set `ASPRO_LANG=en` or `ASPRO_LANG=es` to force one.
 
+The [user manual](docs/manual) covers installation, daily use and troubleshooting. The PDFs, in
+English and Spanish, are attached to the [release](../../releases).
+
+In version 1.0 the eight files are lost when the window closes: send out what you want to keep first.
+
 ## Building from source
 
 See [docs/BUILDING.md](docs/BUILDING.md).
