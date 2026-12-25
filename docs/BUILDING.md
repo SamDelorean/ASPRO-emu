@@ -15,7 +15,7 @@ space. On machines with little RAM build with `-j1`.
 # 1. Base tree (MAME 0.289 with the AlphaSmart driver)
 git clone https://github.com/SamDelorean/mame-as3k.git
 cd mame-as3k
-git checkout 1dc2180181a3b1a21e8761ae40b50a9f55ac4a5b
+git checkout 4ad2a4b449e5c602d6533d1709538060d32bdcc2
 
 # 2. Overlay the ASPRO sources (from this repository)
 cp /path/to/ASPRO-emu/src/alphasma.cpp                src/mame/skeleton/alphasma.cpp

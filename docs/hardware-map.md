@@ -3,7 +3,7 @@
 What the emulator models and the evidence for each point. Sources: the
 Pro 2.1.2 system ROM, photographs of the original board, and the MAME
 driver `src/mame/skeleton/alphasma.cpp` (BSD-3-Clause, by Sandro Ronco) as of
-`SamDelorean/mame-as3k` commit `c4e48388ca620472643110db2941ce70aa5f3c07`.
+`SamDelorean/mame-as3k` commit `250cbca39688480bfdd77c3751f5bb4c9824a749`.
 
 | Property | Value |
 | --- | --- |
